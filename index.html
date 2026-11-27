@@ -1326,7 +1326,7 @@ strong{ font-weight:var(--fw-bold); }
             <circle class="net-dot net-dot--main" cx="200" cy="180" r="18"/>
           </g>
         </svg>
-        <p class="viz__now">いまの段階：<strong id="viz-now">全国へ</strong></p>
+        <p class="viz__now"><strong id="viz-now">全国へ</strong></p>
       </div>
 
       <ol class="steps">
@@ -1863,17 +1863,23 @@ strong{ font-weight:var(--fw-bold); }
   if (reduce || !hasIO) {
     setStage(4); /* 最初から完成した状態 */
   } else {
+    /* 図が画面に入ったら、2秒ごとに 1校 → 3校 → 10校 → 全国へ と自動で進む（1回だけ） */
     setStage(1);
-    var current = 1;
-    var sio = new IntersectionObserver(function(entries){
+    var played = false;
+    var vio = new IntersectionObserver(function(entries){
       entries.forEach(function(e){
-        if (e.isIntersecting) {
-          var n = Number(e.target.dataset.stage);
-          if (n !== current) { current = n; setStage(n); }
-        }
+        if (!e.isIntersecting || played) return;
+        played = true;
+        vio.disconnect();
+        var n = 1;
+        var timer = setInterval(function(){
+          n++;
+          setStage(n);
+          if (n >= 4) clearInterval(timer);
+        }, 2000);
       });
-    }, { rootMargin:'-50% 0px -40% 0px', threshold:0 });
-    stages.forEach(function(s){ sio.observe(s); });
+    }, { threshold:0.5 });
+    vio.observe(viz);
   }
 
   /* 固定ボタンの高さ分、body下に余白を取る */
