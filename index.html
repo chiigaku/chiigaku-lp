@@ -1863,7 +1863,7 @@ strong{ font-weight:var(--fw-bold); }
   if (reduce || !hasIO) {
     setStage(4); /* 最初から完成した状態 */
   } else {
-    /* 図が画面に入ったら、2秒ごとに 1校 → 3校 → 10校 → 全国へ と自動で進む（1回だけ） */
+    /* 図が画面に入ったら、1秒ごとに 1校 → 3校 → 10校 → 全国へ と自動で進む（1回だけ） */
     setStage(1);
     var played = false;
     var vio = new IntersectionObserver(function(entries){
@@ -1876,7 +1876,7 @@ strong{ font-weight:var(--fw-bold); }
           n++;
           setStage(n);
           if (n >= 4) clearInterval(timer);
-        }, 2000);
+        }, 1000);
       });
     }, { threshold:0.5 });
     vio.observe(viz);
